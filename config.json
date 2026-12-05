@@ -1,0 +1,16 @@
+{
+  "nodes": 1250,
+  "requests": 15600,
+  "failure_fraction": 0.05,
+  "seeds": [29, 129, 229, 329, 429],
+  "duration_s": 1800,
+  "bucket_s": 30,
+  "failure_s": 900,
+  "restart_s": 1080,
+  "heartbeat_s": 60,
+  "timeout_ms": 40000,
+  "miss_ms": 100,
+  "key_count": 8192,
+  "alternatives": 3,
+  "neighbor_count": 5
+}

@@ -1,0 +1,28 @@
+{
+  "mass": {
+    "Tapestry": {
+      "baseline_pct": 100.0,
+      "threshold_pct": 99.5,
+      "after_failure_s": 0,
+      "after_restart_s": 0,
+      "during_pct": 99.7814348161481
+    },
+    "ping-pong": {
+      "baseline_pct": 99.74637381685196,
+      "threshold_pct": 99.24637381685196,
+      "after_failure_s": 180,
+      "after_restart_s": 0,
+      "during_pct": 97.8014913859604
+    }
+  },
+  "churn": {
+    "Tapestry": {
+      "baseline_pct": 100.0,
+      "after_first_drop_s": 180
+    },
+    "ping-pong": {
+      "baseline_pct": 99.8842701028897,
+      "after_first_drop_s": null
+    }
+  }
+}
