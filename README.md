@@ -25,6 +25,6 @@ python report.py
 * results/summary.csv, timeline.csv и recovery.json — реальные результаты прогона.
 * results/requests.csv и maintenance.csv — сырые журналы; создаются simulate.py, в раздачу не входят.
 
-Для получения локального репозитория из комплекта: `git clone lab2-v29.bundle`. Открывать публичный доступ к исходникам не требовалось, поэтому HTTPS-адрес для сдачи ещё не добавлен. Если Moodle требует онлайн-ссылку, поместите архив исходников в доступный преподавателю репозиторий и подставьте адрес в титульный лист.
+В evidence/ лежат скрины сохранённого журнала прогона, повторной проверки unit-тестов и файлов результатов. Сырые результаты запуска можно заново получить командой `python simulate.py`.
 
 Источник: Zhao et al., *Tapestry: A Resilient Global-Scale Overlay for Service Deployment*, IEEE JSAC 22(1), 2004 (https://oceanstore.cs.berkeley.edu/publications/papers/pdf/tapestry_jsac.pdf).

@@ -1,5 +1,6 @@
 """Сборка PDF из результатов симуляции (без ручного переноса чисел)."""
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -14,6 +15,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "results"
+EVIDENCE = ROOT / "evidence"
+REPO_URL = os.environ.get("LAB2_REPO_URL", "https://sourcecraft.dev/dushenyov-dan/misis-cloud-lab2-v29")
 DARK, MUTE, TEAL, LIGHT = "#1e2938", "#596578", "#226f6c", "#eaf3f2"
 plt.rcParams.update({"font.family":"DejaVu Sans", "pdf.fonttype": 42})
 A = ("Tapestry", "ping-pong")
@@ -44,11 +47,10 @@ def section(fig, y, heading, paragraph):
 
 def page(number, title, kicker):
     fig = plt.figure(figsize=(8.27, 11.69), facecolor="white")
-    fig.add_artist(Rectangle((0, .99), 1, .01, transform=fig.transFigure, color=TEAL))
-    text(fig, .085, .946, kicker.upper(), 8.6, TEAL, "bold")
+    text(fig, .085, .946, kicker, 8.6, TEAL, "bold")
     text(fig, .085, .909, title, 24, DARK, "bold")
     fig.add_artist(Rectangle((.085, .051), .83, .00065, transform=fig.transFigure, color="#c9d3df"))
-    text(fig, .085, .041, "МИСИС  /  Глобальные сети  /  ЛР‑2 · вариант 29", 8.1, MUTE)
+    text(fig, .085, .041, "НИТУ МИСИС  |  Облачные технологии  |  ЛР‑2, вариант 29", 8.1, MUTE)
     text(fig, .915, .041, str(number), 8.1, MUTE, ha="right")
     return fig
 
@@ -69,20 +71,27 @@ def fmt(num, places=2):
 
 
 def cover(pdf):
-    fig = page(1, "Распределённый поиск", "Лабораторная работа №2 · осень 2026")
-    text(fig, .085, .846, "Tapestry и последовательный ping‑pong", 16, MUTE)
-    fig.add_artist(Rectangle((.085,.565),.83,.203,transform=fig.transFigure,color=LIGHT))
-    text(fig,.11,.740,"Даниил Душенев",20,DARK,"bold")
-    text(fig,.11,.686,"БПМ‑23‑ПО‑1   ·   вариант 29",12.5,TEAL,"bold")
-    text(fig,.11,.637,"1 250 узлов     /     5% отказов     /     15 600 запросов",12.5)
-    text(fig,.085,.510,"НИТУ МИСИС",14,DARK,"bold")
-    text(fig,.085,.474,"Дисциплина: «Облачные технологии / Глобальные сети»")
-    text(fig,.085,.431,"Воспроизводимый комплект: симулятор, конфигурация, графики и Git.")
-    link = text(fig,.085,.396,"Репозиторий: lab2-v29.bundle (локальный Git-бандл в комплекте)",10.5,TEAL)
-    link.set_url("./lab2-v29.bundle")
-    text(fig,.085,.363,"URL для доступа преподавателя добавляется после размещения репозитория.",9.2,MUTE)
-    text(fig,.085,.175,"Москва · 2026",11,MUTE)
-    save(pdf,fig)
+    fig = plt.figure(figsize=(8.27, 11.69), facecolor="white")
+
+    def center(y, line, size=13, bold=False):
+        return text(fig, .5, y, line, size, "#171717",
+                    "bold" if bold else "normal", ha="center")
+
+    center(.887, "Национальный исследовательский технологический университет", 11.5)
+    center(.86, "«МИСИС»", 12)
+    center(.696, "Лабораторная работа № 2", 18, True)
+    center(.654, "Распределённый поиск", 15)
+    center(.616, "Дисциплина «Облачные технологии»", 12)
+
+    text(fig, .45, .493, "Выполнил: Душенев Даниил Денисович", 11)
+    text(fig, .45, .464, "Группа: БПМ-23-ПО-1", 11)
+    text(fig, .45, .435, "Вариант 29", 11)
+    center(.350, "Tapestry и ping-pong", 11.5)
+    center(.324, "1 250 узлов, 5% отказов, 15 600 запросов на прогон", 10.5)
+    center(.270, "Репозиторий с конфигурацией и скриптами", 10.5)
+    center(.246, REPO_URL, 9.4).set_url(REPO_URL)
+    center(.115, "Москва, 2026", 11)
+    save(pdf, fig)
 
 
 def methods(pdf):
@@ -98,7 +107,7 @@ def methods(pdf):
 
 def results(pdf, table):
     fig = page(3,"Результаты","02 · Сводка пяти запусков")
-    text(fig,.085,.849,"Средние и стандартные отклонения по успешным запросам (через ±).",10.5,MUTE)
+    text(fig,.085,.849,"Среднее ± стандартное отклонение. Успех рассчитан по всем запросам.",10.5,MUTE)
     rows=[]
     for key, lab in S:
         for algo in A:
@@ -140,7 +149,9 @@ def timelines(pdf):
     for i,(sc,lab) in enumerate(S,5):
         fig = page(i,lab,"04 · Метрики во времени")
         image(fig,f"timeline_{sc}.png",.195,.66)
-        section(fig,.174,"Как читать график","Точки собирают все пять запусков в окна по 30 секунд. Оранжевым отмечено окно массового отказа, если оно есть. Служебный трафик всплесками соответствует heartbeat раз в минуту. Записи в таблицах считают сохранённые адреса, в том числе помеченные как недоступные.")
+        note = ("Оранжевым отмечены 15–18-я минуты: 63 узла недоступны." if sc == "mass"
+                else "Окна по 30 секунд; объединены пять прогонов.")
+        text(fig, .085, .165, note, 9.2, MUTE)
         save(pdf,fig)
 
 
@@ -155,18 +166,39 @@ def recovery(pdf, rec):
     section(fig,.533,"Критерий восстановления","Первое из двух последовательных 30‑секундных окон на уровне не ниже собственной базы минус 0,5 п. п. Для массового отказа база — 5 минут перед событием, для churn — первые 60 секунд. Значение 0 с означает, что первое окно уже удовлетворяет критерию; изменения внутри окна не разрешаются.")
     section(fig,.399,"Время после события","Массовый отказ: Tapestry "+seconds(r["Tapestry"]["after_failure_s"])+", ping‑pong "+seconds(r["ping-pong"]["after_failure_s"])+". После возврата узлов: "+seconds(r["Tapestry"]["after_restart_s"])+" и "+seconds(r["ping-pong"]["after_restart_s"])+". После первого включения churn: "+seconds(c["Tapestry"]["after_first_drop_s"])+" и "+seconds(c["ping-pong"]["after_first_drop_s"])+" соответственно.")
     section(fig,.286,"Как повторить","На Ubuntu 22.04: python3 -m unittest -v; python3 simulate.py; python3 analyze.py; python3 report.py. Код, требования к окружению, результаты и конфигурация включены в комплект. Seed: 29, 129, 229, 329, 429.")
-    section(fig,.168,"Источник алгоритма","B. Y. Zhao et al. Tapestry: A Resilient Global-Scale Overlay for Service Deployment. IEEE Journal on Selected Areas in Communications, 22(1), 2004. DOI: 10.1109/JSAC.2003.818784.")
+    section(fig,.168,"Источник алгоритма","B. Y. Zhao et al. Tapestry: A Resilient Global-Scale Overlay for Service Deployment. IEEE JSAC, 22(1), 2004. DOI: 10.1109/JSAC.2003.818784.")
     link=text(fig,.085,.077,"Статья авторов Tapestry (PDF)",9.2,TEAL)
     link.set_url("https://oceanstore.cs.berkeley.edu/publications/papers/pdf/tapestry_jsac.pdf")
     save(pdf,fig)
 
 
+def proof(pdf):
+    fig = page(9, "Запуск и тесты", "Приложение")
+    ax = fig.add_axes([.085, .410, .83, .459])
+    ax.imshow(mpimg.imread(EVIDENCE / "run-config.png"))
+    ax.axis("off")
+    text(fig, .085, .404, "Рис. 5. Конфигурация и сохранённый журнал пяти прогонов.", 9.6, MUTE)
+    ax = fig.add_axes([.085, .145, .83, .23])
+    ax.imshow(mpimg.imread(EVIDENCE / "tests.png"))
+    ax.axis("off")
+    text(fig, .085, .135, "Рис. 6. Вывод повторного запуска unit-тестов: 7 из 7 прошли.", 9.6, MUTE)
+    save(pdf, fig)
+
+    fig = page(10, "Сводка файлов результатов", "Приложение")
+    ax = fig.add_axes([.085, .265, .83, .60])
+    ax.imshow(mpimg.imread(EVIDENCE / "metrics.png"))
+    ax.axis("off")
+    text(fig, .085, .24, "Рис. 7. Задержка, p95, доля успеха и время восстановления.", 9.6, MUTE)
+    text(fig, .085, .207, "Источник: results/summary.csv и results/recovery.json.", 9.6, MUTE)
+    save(pdf, fig)
+
+
 def main():
     table=pd.read_csv(OUT/"summary.csv").set_index(["scenario","algorithm"])
     rec=json.loads((OUT/"recovery.json").read_text())
-    with PdfPages(ROOT/"lab2-v29-report.pdf",metadata={"Title":"ЛР-2. Распределённый поиск","Author":"Даниил Душенев"}) as pdf:
+    with PdfPages(ROOT/"lab2-cloud-v29-final.pdf",metadata={"Title":"ЛР-2. Распределённый поиск","Author":"Даниил Душенев"}) as pdf:
         cover(pdf); methods(pdf); results(pdf,table); tradeoffs(pdf,table,rec)
-        timelines(pdf); recovery(pdf,rec)
+        timelines(pdf); recovery(pdf,rec); proof(pdf)
 
 
 if __name__=="__main__":
